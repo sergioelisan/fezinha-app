@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/fezinha-app/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Gerador de números para as loterias da Caixa.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D9BC92">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Fezinha">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Fezinha</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { background: #D9BC92; }
+    #install {
+      position: fixed; z-index: 10; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      max-width: 440px; margin: 0 auto; box-sizing: border-box;
+      display: flex; gap: 12px; align-items: center; padding: 14px;
+      background: #FDFBF3; color: #33210F; border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(48, 28, 8, .4);
+      font: 16px/1.35 -apple-system, system-ui, sans-serif;
+    }
+    #install[hidden] { display: none; }
+    #install img { width: 48px; height: 48px; border-radius: 10px; }
+    #install p { margin: 0; flex: 1; }
+    #install button {
+      min-width: 44px; min-height: 44px; border: 0; background: none;
+      color: #1F3FA8; font: inherit; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="install" role="note" hidden>
+    <img src="icons/apple-touch-icon.png" alt="">
+    <p><strong>Instale o Fezinha:</strong> no Safari, toque em Compartilhar e
+      depois em &ldquo;Adicionar à Tela de Início&rdquo;.</p>
+    <button type="button">Fechar</button>
+  </div>
+  <script>
+    // No iPhone não há botão de instalar: é preciso ensinar o caminho.
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+      var installed = navigator.standalone ||
+        matchMedia('(display-mode: standalone)').matches;
+      var box = document.getElementById('install');
+      box.querySelector('button').onclick = function () {
+        box.hidden = true;
+        try { localStorage.setItem('install-hint', 'closed'); } catch (e) {}
+      };
+      var closed = false;
+      try { closed = localStorage.getItem('install-hint') === 'closed'; } catch (e) {}
+      box.hidden = !ios || installed || closed;
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
